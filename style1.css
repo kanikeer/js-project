@@ -1,0 +1,539 @@
+/* ------------------- GLOBAL STYLES ------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: all 0.3s ease-in-out;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+  color: #222;
+  background: #fafafa;
+  scroll-behavior: smooth;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  position: relative;
+}
+
+/* ------------------- HEADER ------------------- */
+header {
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.header-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.logo {
+  font-weight: 800;
+  color: #ff5a5f;
+  font-size: 22px;
+}
+
+.location {
+  font-size: 14px;
+  color: #666;
+}
+
+/* ------------------- SEARCH ------------------- */
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.search input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e6e6e6;
+}
+
+/* ------------------- ACTIONS ------------------- */
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn {
+  background: #ff5a5f;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+/* ------------------- LAYOUT ------------------- */
+main {
+  padding: 18px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+}
+
+.sidebar {
+  background: #fff;
+  border: 1px solid #eee;
+  padding: 12px;
+  border-radius: 10px;
+  height: max-content;
+}
+
+.category {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ------------------- CATEGORY CHIPS ------------------- */
+.chip {
+  padding: 8px 10px;
+  border-radius: 20px;
+  border: 1px solid #eee;
+  background: #fafafa;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chip.active {
+  background: #ff5a5f;
+  color: #fff;
+  border-color: #ff5a5f;
+}
+
+/* ------------------- PRODUCT CARDS ------------------- */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price {
+  font-weight: 700;
+}
+
+.desc {
+  font-size: 13px;
+  color: #666;
+}
+
+.card .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.qty {
+  display: inline-flex;
+  border-radius: 8px;
+  border: 1px solid #eee;
+  overflow: hidden;
+}
+
+.qty button {
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* ------------------- CART ------------------- */
+.cart-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: #ff5a5f;
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  z-index: 60;
+}
+
+.drawer {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 360px;
+  height: 100%;
+  background: #fff;
+  box-shadow: -12px 0 24px rgba(0, 0, 0, 0.08);
+  transform: translateX(100%);
+  transition: transform 0.28s ease;
+  z-index: 70;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drawer.open {
+  transform: translateX(0);
+}
+
+.cart-items {
+  flex: 1;
+  overflow: auto;
+}
+
+.cart-item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.item-count {
+  color: #666;
+}
+
+.cart-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.subtotal-label {
+  font-size: 13px;
+  color: #666;
+}
+
+.subtotal-amount {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.footer-bottom {
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}
+
+/* ------------------- OFFERS SECTION ------------------- */
+.offers {
+  background: linear-gradient(135deg, #fff6f6, #ffecec);
+  padding: 60px 20px;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+}
+
+.offers-title {
+  font-size: 2em;
+  color: #ff5a5f;
+  margin-bottom: 40px;
+  text-shadow: 0 2px 8px rgba(255, 90, 95, 0.3);
+}
+
+.offers-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.offer-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 25px;
+  width: 280px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  animation: fadeInUp 1s ease forwards;
+  opacity: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Zoom on Hover */
+.offer-card:hover {
+  transform: scale(1.07);
+  box-shadow: 0 8px 25px rgba(255, 90, 95, 0.4);
+}
+
+/* Continuous Glow Animation */
+.offer-card::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 90, 95, 0.15) 0%, transparent 70%);
+  animation: pulseGlow 4s infinite ease-in-out;
+  z-index: 0;
+}
+
+.offer-card * {
+  position: relative;
+  z-index: 1;
+}
+
+.offer-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ------------------- MODAL ------------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal.show {
+  display: flex;
+  animation: fadeIn 0.4s ease;
+}
+
+.modal-content {
+  background: #fff;
+  padding: 24px;
+  border-radius: 12px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.modal-content input {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+
+.modal-content .close {
+  background: #ddd;
+  color: #222;
+}
+
+/* ------------------- KEYFRAMES ------------------- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* ------------------- HOVER EFFECTS ------------------- */
+
+/* Image Hover */
+.food-item img,
+.menu-card img,
+.banner img {
+  width: 100%;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.food-item img:hover,
+.menu-card img:hover,
+.banner img:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Button Hover */
+button,
+.btn {
+  background-color: #ffcc00;
+  color: #000;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+button:hover,
+.btn:hover {
+  background-color: #ff9900;
+  transform: translateY(-3px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Card Hover */
+.card,
+.menu-card,
+.food-item {
+  background-color: #fff;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.card:hover,
+.menu-card:hover,
+.food-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Link Hover Animation */
+a::after {
+  content: "";
+  position: absolute;
+  width: 0%;
+  height: 2px;
+  left: 0;
+  bottom: -3px;
+  background-color: #ff9900;
+  transition: width 0.3s ease-in-out;
+}
+
+a:hover::after {
+  width: 100%;
+}
+
+/* Navbar Hover */
+.navbar a {
+  padding: 10px 15px;
+  border-radius: 5px;
+}
+
+.navbar a:hover {
+  background-color: #fff4cc;
+}
+
+/* Category Card Hover */
+.category-card {
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.category-card img {
+  width: 100%;
+  border-radius: 12px;
+  transition: transform 0.4s ease;
+}
+
+.category-card:hover img {
+  transform: scale(1.05);
+}
+
+.category-card:hover {
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Footer Icon Hover */
+.footer-icons i {
+  font-size: 22px;
+  margin: 0 10px;
+  color: #555;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.footer-icons i:hover {
+  color: #ff9900;
+  transform: scale(1.2);
+}

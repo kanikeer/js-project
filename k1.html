@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Store</title>
+<style>
+/* Reset & Base */
+* { box-sizing:border-box; margin:0; padding:0; transition: all 0.3s ease-in-out; }
+html, body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; color:#222; background:#fafafa; height:100%; }
+a { color:inherit; text-decoration:none; position:relative; }
+a::after { content:""; position:absolute; width:0%; height:2px; left:0; bottom:-3px; background:#ff9900; transition:width 0.3s ease; }
+a:hover::after { width:100%; }
+
+/* Header */
+header { background:#fff; border-bottom:1px solid #eee; position:sticky; top:0; z-index:50; }
+.container { max-width:1200px; margin:0 auto; padding:16px; }
+.header-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.brand { display:flex; align-items:center; gap:12px; }
+.logo { font-weight:800; color:#ff5a5f; font-size:22px; }
+.search { flex:1; display:flex; align-items:center; gap:8px; margin:10px 0; }
+.search input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid #e6e6e6; }
+.actions { display:flex; gap:10px; align-items:center; }
+.btn { background:#ff5a5f; color:#fff; padding:8px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:600; }
+.btn:hover { background:#ff9900; transform:translateY(-3px); box-shadow:0 3px 10px rgba(0,0,0,0.2); }
+.link { font-size:14px; color:#333; padding:6px 8px; }
+
+/* Modal Overlay */
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:100; }
+.modal-content { background:#fff; padding:20px; border-radius:12px; width:320px; position:relative; box-shadow:0 5px 20px rgba(0,0,0,0.3); }
+.close { position:absolute; top:10px; right:12px; font-size:22px; cursor:pointer; }
+.form-toggle { display:flex; margin-bottom:20px; }
+.form-toggle button { flex:1; padding:10px; border:none; cursor:pointer; background:#eee; font-weight:600; border-radius:8px 8px 0 0; transition:0.3s; }
+.form-toggle button.active { background:#ff5a5f; color:#fff; }
+.auth-form { display:none; flex-direction:column; gap:12px; }
+.auth-form.active { display:flex; }
+.auth-form input { padding:10px; border-radius:8px; border:1px solid #ddd; }
+.auth-form .btn { margin-top:10px; }
+
+
+/* Sidebar & Chips */
+.grid { display:grid; grid-template-columns:260px 1fr; gap:20px; }
+.sidebar { background:#fff; border:1px solid #eee; padding:12px; border-radius:10px; height:max-content; }
+.category { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.chip { padding:8px 10px; border-radius:20px; border:1px solid #eee; background:#fafafa; font-size:13px; cursor:pointer; }
+.chip.active { background:#ff5a5f; color:#fff; border-color:#ff5a5f; }
+
+/* Products Grid */
+.products { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+.card { background:#fff; border-radius:12px; border:1px solid #eee; padding:12px; display:flex; flex-direction:column; gap:8px; transition:transform 0.3s, box-shadow 0.3s; }
+.card img { width:100%; height:140px; object-fit:cover; border-radius:8px; cursor:pointer; }
+.card:hover { transform:translateY(-5px); box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+.title-row { display:flex; justify-content:space-between; align-items:center; }
+.price { font-weight:700; }
+.desc { font-size:13px; color:#666; }
+.meta { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#888; }
+.add-row { display:flex; gap:8px; align-items:center; }
+.qty { display:inline-flex; border-radius:8px; border:1px solid #eee; overflow:hidden; }
+.qty button { padding:6px 10px; border:none; background:transparent; cursor:pointer; }
+.btn.add { background:#ff5a5f; color:#fff; padding:6px 12px; border-radius:8px; }
+.btn.add:hover { background:#ff9900; }
+
+/* Offers Section */
+.offers { background: linear-gradient(135deg, #fff6f6, #ffecec); padding: 60px 20px; text-align: center; font-family:"Poppins",sans-serif; }
+.offers-title { font-size:2em; color:#ff5a5f; margin-bottom:40px; text-shadow:0 2px 8px rgba(255,90,95,0.3); }
+.offers-container { display:flex; justify-content:center; gap:30px; flex-wrap:wrap; }
+.offer-card { background:#fff; border-radius:16px; padding:25px; width:280px; box-shadow:0 4px 15px rgba(0,0,0,0.1); transition:transform 0.4s, box-shadow 0.4s; position:relative; overflow:hidden; }
+.offer-card:hover { transform:scale(1.07); box-shadow:0 8px 25px rgba(255,90,95,0.4); }
+.offer-card::after { content:""; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:radial-gradient(circle, rgba(255,90,95,0.15) 0%, transparent 70%); animation:pulseGlow 4s infinite ease-in-out; z-index:0; }
+.offer-card * { position:relative; z-index:1; }
+@keyframes pulseGlow { 0%,100% { opacity:0.6; transform:scale(1);} 50% {opacity:1; transform:scale(1.1);} }
+
+/* Footer */
+footer { background:#fff; border-top:1px solid #eee; padding:24px; text-align:center; font-size:13px; color:#999; }
+.footer-icons i { font-size:22px; margin:0 10px; color:#555; transition:color 0.3s, transform 0.3s; cursor:pointer; }
+.footer-icons i:hover { color:#ff9900; transform:scale(1.2); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="container header-row">
+    <div class="brand"><div class="logo">FoodStore</div></div>
+    <div class="search"><input type="text" placeholder="Search for food..."><button class="btn">Search</button></div>
+    <div class="actions">
+      <a href="#" class="link">Login</a>
+      <a href="#" class="link">Sign Up</a>
+      <button class="btn">Cart (0)</button>
+    </div>
+  </div>
+</header>
+<!-- OFFERS SECTION -->
+<section class="offers">
+  <h2 class="offers-title">Exciting Offers Just for You!</h2>
+
+  <div class="offers-container">
+    <div class="offer-card">
+      <h3>50% Off on First Order</h3>
+      <p>Use code <strong>WELCOME50</strong> to grab your first discount!</p>
+    </div>
+
+    <div class="offer-card">
+      <h3>Free Delivery</h3>
+      <p>Enjoy free delivery on all orders above ₹299.</p>
+    </div>
+
+    <div class="offer-card">
+      <h3>Combo Deals</h3>
+      <p>Buy 2 and get 1 free — limited time offer!</p>
+    </div>
+  </div>
+</section>
+
+<!-- LOGIN / SIGNUP MODAL -->
+<div id="authModal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="form-toggle">
+      <button id="loginBtn" class="active">Login</button>
+      <button id="signupBtn">Sign Up</button>
+    </div>
+    <!-- Login Form -->
+    <form id="loginForm" class="auth-form active">
+      <h3>Login</h3>
+      <input type="email" placeholder="Email" required>
+      <input type="password" placeholder="Password" required>
+      <button type="submit" class="btn">Login</button>
+    </form>
+    <!-- Sign Up Form -->
+    <form id="signupForm" class="auth-form">
+      <h3>Sign Up</h3>
+      <input type="text" placeholder="Full Name" required>
+      <input type="email" placeholder="Email" required>
+      <input type="password" placeholder="Password" required>
+      <button type="submit" class="btn">Sign Up</button>
+    </form>
+  </div>
+</div>
+<!-- Cart Popup -->
+<div id="cart-popup" style="display:none; position:fixed; top:50px; right:50px; width:300px; background:#fff; border:1px solid #ccc; padding:15px; box-shadow:0 0 10px rgba(0,0,0,0.3); z-index:1000;">
+  <h3>Your Cart</h3>
+  <div id="cart-items"></div>
+  <div id="cart-total" style="margin-top:10px; font-weight:bold;"></div>
+  <button id="close-cart" style="margin-top:10px; padding:5px 10px;">Close</button>
+</div>
+
+
+<!-- MAIN GRID -->
+<main class="container grid">
+  <!-- Sidebar Categories -->
+  <div class="sidebar">
+    <div class="category">
+      <div class="chip active">All</div>
+      <div class="chip">Pizza</div>
+      <div class="chip">Indian</div>
+      <div class="chip">Biryani</div>
+      <div class="chip">South Indian</div>
+      <div class="chip">Grill</div>
+      <div class="chip">Seafood</div>
+      <div class="chip">Wraps</div>
+      <div class="chip">Salad</div>
+      <div class="chip">Pasta</div>
+      <div class="chip">Burgers</div>
+      <div class="chip">Sandwich</div>
+      <div class="chip">Chinese</div>
+      <div class="chip">Japanese</div>
+      <div class="chip">Dessert</div>
+      <div class="chip">Snacks</div>
+      <div class="chip">Rice</div>
+      <div class="chip">Breakfast</div>
+      <div class="chip">Beverages</div>
+      <div class="chip">Thai</div>
+      <div class="chip">Healthy</div>
+      <div class="chip">Starters</div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS GRID -->
+  <div class="products">
+
+    <!-- Product Cards -->
+    <!-- Product 1 -->
+<div class="card">
+  <img src="pizza.jpg" alt="Margherita Pizza">
+  <div class="title-row">
+    <div>
+      <strong>Margherita Pizza</strong>
+      <div class="desc">Classic cheese & basil</div>
+    </div>
+    <div class="price">₹249</div>
+  </div>
+  <div class="meta">
+    <div>Pizza • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 2 -->
+<div class="card">
+  <img src="pizza1.jpg" alt="Pepperoni Pizza">
+  <div class="title-row">
+    <div>
+      <strong>Pepperoni Pizza</strong>
+      <div class="desc">Pepperoni & cheese</div>
+    </div>
+    <div class="price">₹299</div>
+  </div>
+  <div class="meta">
+    <div>Pizza • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 3 -->
+<div class="card">
+  <img src="p.jpg" alt="Paneer Butter Masala">
+  <div class="title-row">
+    <div>
+      <strong>Paneer Butter Masala</strong>
+      <div class="desc">Rich tomato gravy with paneer</div>
+    </div>
+    <div class="price">₹219</div>
+  </div>
+  <div class="meta">
+    <div>Indian • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 4 -->
+<div class="card">
+  <img src="c.jpg" alt="Chicken Biryani">
+  <div class="title-row">
+    <div>
+      <strong>Chicken Biryani</strong>
+      <div class="desc">Aromatic basmati with chicken</div>
+    </div>
+    <div class="price">₹299</div>
+  </div>
+  <div class="meta">
+    <div>Biryani • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 5 -->
+<div class="card">
+  <img src="v.jpg" alt="Veg Biryani">
+  <div class="title-row">
+    <div>
+      <strong>Veg Biryani</strong>
+      <div class="desc">Aromatic basmati with vegetables</div>
+    </div>
+    <div class="price">₹179</div>
+  </div>
+  <div class="meta">
+    <div>Biryani • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 6 -->
+<div class="card">
+  <img src="prawn.jpg" alt="Prawn Biryani">
+  <div class="title-row">
+    <div>
+      <strong>Prawn Biryani</strong>
+      <div class="desc">Spiced prawns with rice</div>
+    </div>
+    <div class="price">₹349</div>
+  </div>
+  <div class="meta">
+    <div>Biryani • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 7 -->
+<div class="card">
+  <img src="t.jpg" alt="Tandoori Chicken">
+  <div class="title-row">
+    <div>
+      <strong>Tandoori Chicken</strong>
+      <div class="desc">Smoky grilled chicken</div>
+    </div>
+    <div class="price">₹269</div>
+  </div>
+  <div class="meta">
+    <div>Indian • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 8 -->
+<div class="card">
+  <img src="b.jpg" alt="Butter Naan">
+  <div class="title-row">
+    <div>
+      <strong>Butter Naan</strong>
+      <div class="desc">Soft buttered flatbread</div>
+    </div>
+    <div class="price">₹49</div>
+  </div>
+  <div class="meta">
+    <div>Indian • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 9 -->
+<div class="card">
+  <img src="masala.jpg" alt="Masala Dosa">
+  <div class="title-row">
+    <div>
+      <strong>Masala Dosa</strong>
+      <div class="desc">Crispy dosa with potato masala</div>
+    </div>
+    <div class="price">₹129</div>
+  </div>
+  <div class="meta">
+    <div>South Indian • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 10 -->
+<div class="card">
+  <img src="idly.jpg" alt="Idli Sambar">
+  <div class="title-row">
+    <div>
+      <strong>Idli Sambar</strong>
+      <div class="desc">Steamed rice cakes with sambar</div>
+    </div>
+    <div class="price">₹99</div>
+  </div>
+  <div class="meta">
+    <div>South Indian • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+<!-- Product 11 -->
+<div class="card">
+  <img src="chicken.jpg" alt="Chicken Kebab">
+  <div class="title-row">
+    <div>
+      <strong>Chicken Kebab</strong>
+      <div class="desc">Spiced grilled skewers</div>
+    </div>
+    <div class="price">₹199</div>
+  </div>
+  <div class="meta">
+    <div>Grill • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 12 -->
+<div class="card">
+  <img src="fish.jpg" alt="Fish Fry">
+  <div class="title-row">
+    <div>
+      <strong>Fish Fry</strong>
+      <div class="desc">Crispy spiced fish</div>
+    </div>
+    <div class="price">₹219</div>
+  </div>
+  <div class="meta">
+    <div>Seafood • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 13 -->
+<div class="card">
+  <img src="grilled.jpg" alt="Grilled Salmon">
+  <div class="title-row">
+    <div>
+      <strong>Grilled Salmon</strong>
+      <div class="desc">Herb butter salmon fillet</div>
+    </div>
+    <div class="price">₹399</div>
+  </div>
+  <div class="meta">
+    <div>Seafood • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 14 -->
+<div class="card">
+  <img src="veg.jpg" alt="Veg Wrap">
+  <div class="title-row">
+    <div>
+      <strong>Veg Wrap</strong>
+      <div class="desc">Falafel, greens & hummus</div>
+    </div>
+    <div class="price">₹149</div>
+  </div>
+  <div class="meta">
+    <div>Wraps • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 15 -->
+<div class="card">
+  <img src="chicken shawarma.jpg" alt="Chicken Shawarma">
+  <div class="title-row">
+    <div>
+      <strong>Chicken Shawarma</strong>
+      <div class="desc">Middle-Eastern wrap</div>
+    </div>
+    <div class="price">₹159</div>
+  </div>
+  <div class="meta">
+    <div>Wraps • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 16 -->
+<div class="card">
+  <img src="salad.jpg" alt="Caesar Salad">
+  <div class="title-row">
+    <div>
+      <strong>Caesar Salad</strong>
+      <div class="desc">Romaine, parmesan, croutons</div>
+    </div>
+    <div class="price">₹179</div>
+  </div>
+  <div class="meta">
+    <div>Salad • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 17 -->
+<div class="card">
+  <img src="greek salad.jpg" alt="Greek Salad">
+  <div class="title-row">
+    <div>
+      <strong>Greek Salad</strong>
+      <div class="desc">Feta, olives, cucumber</div>
+    </div>
+    <div class="price">₹189</div>
+  </div>
+  <div class="meta">
+    <div>Salad • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 18 -->
+<div class="card">
+  <img src="pasta.jpg" alt="Pasta Alfredo">
+  <div class="title-row">
+    <div>
+      <strong>Pasta Alfredo</strong>
+      <div class="desc">Creamy white sauce pasta</div>
+    </div>
+    <div class="price">₹229</div>
+  </div>
+  <div class="meta">
+    <div>Pasta • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 19 -->
+<div class="card">
+  <img src="pasta Arrabbiata.jpg" alt="Pasta Arrabbiata">
+  <div class="title-row">
+    <div>
+      <strong>Pasta Arrabbiata</strong>
+      <div class="desc">Spicy tomato pasta</div>
+    </div>
+    <div class="price">₹219</div>
+  </div>
+  <div class="meta">
+    <div>Pasta • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 20 -->
+<div class="card">
+  <img src="l.jpg" alt="Lasagna">
+  <div class="title-row">
+    <div>
+      <strong>Lasagna</strong>
+      <div class="desc">Baked pasta layers</div>
+    </div>
+    <div class="price">₹279</div>
+  </div>
+  <div class="meta">
+    <div>Pasta • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+<!-- Product 21 -->
+<div class="card">
+  <img src="burger.jpg" alt="Chicken Burger">
+  <div class="title-row">
+    <div>
+      <strong>Chicken Burger</strong>
+      <div class="desc">Grilled chicken patty</div>
+    </div>
+    <div class="price">₹199</div>
+  </div>
+  <div class="meta">
+    <div>Burgers • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 22 -->
+<div class="card">
+  <img src="veg burger.jpg" alt="Veg Burger">
+  <div class="title-row">
+    <div>
+      <strong>Veg Burger</strong>
+      <div class="desc">Crispy veg patty</div>
+    </div>
+    <div class="price">₹169</div>
+  </div>
+  <div class="meta">
+    <div>Burgers • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 23 -->
+<div class="card">
+  <img src="club.jpg" alt="Club Sandwich">
+  <div class="title-row">
+    <div>
+      <strong>Club Sandwich</strong>
+      <div class="desc">Triple layer sandwich</div>
+    </div>
+    <div class="price">₹149</div>
+  </div>
+  <div class="meta">
+    <div>Sandwich • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 24 -->
+<div class="card">
+  <img src="g.jpg" alt="Grilled Cheese Sandwich">
+  <div class="title-row">
+    <div>
+      <strong>Grilled Cheese Sandwich</strong>
+      <div class="desc">Melted cheese sandwich</div>
+    </div>
+    <div class="price">₹129</div>
+  </div>
+  <div class="meta">
+    <div>Sandwich • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 25 -->
+<div class="card">
+  <img src="noodles.jpg" alt="Schezwan Noodles">
+  <div class="title-row">
+    <div>
+      <strong>Schezwan Noodles</strong>
+      <div class="desc">Spicy chinese noodles</div>
+    </div>
+    <div class="price">₹159</div>
+  </div>
+  <div class="meta">
+    <div>Chinese • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 26 -->
+<div class="card">
+  <img src="veg noodles.jpg" alt="Veg Hakka Noodles">
+  <div class="title-row">
+    <div>
+      <strong>Veg Hakka Noodles</strong>
+      <div class="desc">Stir fried noodles</div>
+    </div>
+    <div class="price">₹139</div>
+  </div>
+  <div class="meta">
+    <div>Chinese • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 27 -->
+<div class="card">
+  <img src="chilli.jpg" alt="Chilli Chicken">
+  <div class="title-row">
+    <div>
+      <strong>Chilli Chicken</strong>
+      <div class="desc">Hot & spicy chicken</div>
+    </div>
+    <div class="price">₹189</div>
+  </div>
+  <div class="meta">
+    <div>Chinese • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 28 -->
+<div class="card">
+  <img src="s.jpg" alt="Spring Rolls">
+  <div class="title-row">
+    <div>
+      <strong>Spring Rolls</strong>
+      <div class="desc">Veg crispy rolls</div>
+    </div>
+    <div class="price">₹129</div>
+  </div>
+  <div class="meta">
+    <div>Chinese • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 29 -->
+<div class="card">
+  <img src="sushi.jpg" alt="Sushi Platter">
+  <div class="title-row">
+    <div>
+      <strong>Sushi Platter</strong>
+      <div class="desc">Assorted sushi pieces</div>
+    </div>
+    <div class="price">₹499</div>
+  </div>
+  <div class="meta">
+    <div>Japanese • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 30 -->
+<div class="card">
+  <img src="ramen.jpg" alt="Ramen Bowl">
+  <div class="title-row">
+    <div>
+      <strong>Ramen Bowl</strong>
+      <div class="desc">Noodles in rich broth</div>
+    </div>
+    <div class="price">₹299</div>
+  </div>
+  <div class="meta">
+    <div>Japanese • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 31 -->
+<div class="card">
+  <img src="chocolate brownie.jpg" alt="Chocolate Brownie">
+  <div class="title-row">
+    <div>
+      <strong>Chocolate Brownie</strong>
+      <div class="desc">Warm brownie with ice-cream</div>
+    </div>
+    <div class="price">₹119</div>
+  </div>
+  <div class="meta">
+    <div>Dessert • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 32 -->
+<div class="card">
+  <img src="cheesecake.jpg" alt="Cheesecake">
+  <div class="title-row">
+    <div>
+      <strong>Cheesecake</strong>
+      <div class="desc">Creamy baked cheesecake</div>
+    </div>
+    <div class="price">₹149</div>
+  </div>
+  <div class="meta">
+    <div>Dessert • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 33 -->
+<div class="card">
+  <img src="gulab jamun.jpg" alt="Gulab Jamun">
+  <div class="title-row">
+    <div>
+      <strong>Gulab Jamun</strong>
+      <div class="desc">Indian syrupy dessert</div>
+    </div>
+    <div class="price">₹89</div>
+  </div>
+  <div class="meta">
+    <div>Dessert • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 34 -->
+<div class="card">
+  <img src="rasmalai.jpg" alt="Rasmalai">
+  <div class="title-row">
+    <div>
+      <strong>Rasmalai</strong>
+      <div class="desc">Milk-soaked sweet</div>
+    </div>
+    <div class="price">₹99</div>
+  </div>
+  <div class="meta">
+    <div>Dessert • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+<!-- Product 35 -->
+<div class="card">
+  <img src="lava.jpg" alt="Chocolate Lava Cake">
+  <div class="title-row">
+    <div>
+      <strong>Chocolate Lava Cake</strong>
+      <div class="desc">Molten chocolate center</div>
+    </div>
+    <div class="price">₹159</div>
+  </div>
+  <div class="meta">
+    <div>Dessert • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 36 -->
+<div class="card">
+  <img src="falooda.jpg" alt="Falooda">
+  <div class="title-row">
+    <div>
+      <strong>Falooda</strong>
+      <div class="desc">Rose vermicelli dessert drink</div>
+    </div>
+    <div class="price">₹129</div>
+  </div>
+  <div class="meta">
+    <div>Dessert • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 37 -->
+<div class="card">
+  <img src="masala fries.jpg" alt="Masala Fries">
+  <div class="title-row">
+    <div>
+      <strong>Masala Fries</strong>
+      <div class="desc">Spiced crispy fries</div>
+    </div>
+    <div class="price">₹99</div>
+  </div>
+  <div class="meta">
+    <div>Snacks • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 38 -->
+<div class="card">
+  <img src="paneer.jpg" alt="Paneer Tikka">
+  <div class="title-row">
+    <div>
+      <strong>Paneer Tikka</strong>
+      <div class="desc">Grilled spiced paneer</div>
+    </div>
+    <div class="price">₹199</div>
+  </div>
+  <div class="meta">
+    <div>Starters • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 39 -->
+<div class="card">
+  <img src="chicken 65.jpg" alt="Chicken 65">
+  <div class="title-row">
+    <div>
+      <strong>Chicken 65</strong>
+      <div class="desc">Spicy fried chicken</div>
+    </div>
+    <div class="price">₹189</div>
+  </div>
+  <div class="meta">
+    <div>Starters • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 40 -->
+<div class="card">
+  <img src="momos.jpg" alt="Momos (Veg)">
+  <div class="title-row">
+    <div>
+      <strong>Momos (Veg)</strong>
+      <div class="desc">Steamed vegetable momos</div>
+    </div>
+    <div class="price">₹129</div>
+  </div>
+  <div class="meta">
+    <div>Snacks • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 41 -->
+<div class="card">
+  <img src="chicken momos.jpg" alt="Momos (Chicken)">
+  <div class="title-row">
+    <div>
+      <strong>Momos (Chicken)</strong>
+      <div class="desc">Steamed chicken momos</div>
+    </div>
+    <div class="price">₹139</div>
+  </div>
+  <div class="meta">
+    <div>Snacks • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 42 -->
+<div class="card">
+  <img src="onion.jpg" alt="Onion Pakoda">
+  <div class="title-row">
+    <div>
+      <strong>Onion Pakoda</strong>
+      <div class="desc">Crispy onion fritters</div>
+    </div>
+    <div class="price">₹89</div>
+  </div>
+  <div class="meta">
+    <div>Snacks • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 43 -->
+<div class="card">
+  <img src="friedrice.jpg" alt="Veg Fried Rice">
+  <div class="title-row">
+    <div>
+      <strong>Veg Fried Rice</strong>
+      <div class="desc">Wok fried rice with veggies</div>
+    </div>
+    <div class="price">₹149</div>
+  </div>
+  <div class="meta">
+    <div>Rice • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 44 -->
+<div class="card">
+  <img src="egg.jpg" alt="Egg Fried Rice">
+  <div class="title-row">
+    <div>
+      <strong>Egg Fried Rice</strong>
+      <div class="desc">Fried rice with egg</div>
+    </div>
+    <div class="price">₹159</div>
+  </div>
+  <div class="meta">
+    <div>Rice • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 45 -->
+<div class="card">
+  <img src="mutton.jpg" alt="Mutton Curry">
+  <div class="title-row">
+    <div>
+      <strong>Mutton Curry</strong>
+      <div class="desc">Slow-cooked mutton curry</div>
+    </div>
+    <div class="price">₹349</div>
+  </div>
+  <div class="meta">
+    <div>Indian • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 46 -->
+<div class="card">
+  <img src="naan.jpg" alt="Naan with Garlic">
+  <div class="title-row">
+    <div>
+      <strong>Naan with Garlic</strong>
+      <div class="desc">Garlic flavored naan</div>
+    </div>
+    <div class="price">₹69</div>
+  </div>
+  <div class="meta">
+    <div>Indian • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 47 -->
+<div class="card">
+  <img src="avacoda.jpg" alt="Avocado Toast">
+  <div class="title-row">
+    <div>
+      <strong>Avocado Toast</strong>
+      <div class="desc">Smashed avocado on toast</div>
+    </div>
+    <div class="price">₹189</div>
+  </div>
+  <div class="meta">
+    <div>Breakfast • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 48 -->
+<div class="card">
+  <img src="pan.jpg" alt="Pancakes with Syrup">
+  <div class="title-row">
+    <div>
+      <strong>Pancakes with Syrup</strong>
+      <div class="desc">Stack of fluffy pancakes</div>
+    </div>
+    <div class="price">₹159</div>
+  </div>
+  <div class="meta">
+    <div>Breakfast • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 49 -->
+<div class="card">
+  <img src="omlette.jpg" alt="Omelette">
+  <div class="title-row">
+    <div>
+      <strong>Omelette</strong>
+      <div class="desc">Three egg omelette</div>
+    </div>
+    <div class="price">₹129</div>
+  </div>
+  <div class="meta">
+    <div>Breakfast • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 50 -->
+<div class="card">
+  <img src="cold.jpg" alt="Cold Coffee">
+  <div class="title-row">
+    <div>
+      <strong>Cold Coffee</strong>
+      <div class="desc">Iced cold coffee</div>
+    </div>
+    <div class="price">₹99</div>
+  </div>
+  <div class="meta">
+    <div>Beverages • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 51 -->
+<div class="card">
+  <img src="lassi.jpg" alt="Lassi">
+  <div class="title-row">
+    <div>
+      <strong>Lassi</strong>
+      <div class="desc">Sweet yogurt drink</div>
+    </div>
+    <div class="price">₹79</div>
+  </div>
+  <div class="meta">
+    <div>Beverages • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 52 -->
+<div class="card">
+  <img src="masala chai.jpg" alt="Masala Chai">
+  <div class="title-row">
+    <div>
+      <strong>Masala Chai</strong>
+      <div class="desc">Spiced Indian tea</div>
+    </div>
+    <div class="price">₹39</div>
+  </div>
+  <div class="meta">
+    <div>Beverages • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 53 -->
+<div class="card">
+  <img src="mojito.jpg" alt="Mojito">
+  <div class="title-row">
+    <div>
+      <strong>Mojito</strong>
+      <div class="desc">Refreshing mint cocktail (mocktail)</div>
+    </div>
+    <div class="price">₹149</div>
+  </div>
+  <div class="meta">
+    <div>Beverages • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 54 -->
+<div class="card">
+  <img src="thai.jpg" alt="Thai Green Curry">
+  <div class="title-row">
+    <div>
+      <strong>Thai Green Curry</strong>
+      <div class="desc">Coconut green curry</div>
+    </div>
+    <div class="price">₹279</div>
+  </div>
+  <div class="meta">
+    <div>Thai • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 55 -->
+<div class="card">
+  <img src="veg bowl.jpg" alt="Veg Spring Bowl">
+  <div class="title-row">
+    <div>
+      <strong>Veg Spring Bowl</strong>
+      <div class="desc">Healthy grain & veg bowl</div>
+    </div>
+    <div class="price">₹219</div>
+  </div>
+  <div class="meta">
+    <div>Healthy • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 56 -->
+<div class="card">
+  <img src="cm.jpg" alt="Chocolate Milkshake">
+  <div class="title-row">
+    <div>
+      <strong>Chocolate Milkshake</strong>
+      <div class="desc">Creamy chocolate shake</div>
+    </div>
+    <div class="price">₹119</div>
+  </div>
+  <div class="meta">
+    <div>Beverages • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 57 -->
+<div class="card">
+  <img src="BBQ.jpg" alt="BBQ Ribs">
+  <div class="title-row">
+    <div>
+      <strong>BBQ Ribs</strong>
+      <div class="desc">Sticky glazed pork ribs</div>
+    </div>
+    <div class="price">₹429</div>
+  </div>
+  <div class="meta">
+    <div>Grill • Non-Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 58 -->
+<div class="card">
+  <img src="samaso.jpg" alt="Samosa (2 pcs)">
+  <div class="title-row">
+    <div>
+      <strong>Samosa (2 pcs)</strong>
+      <div class="desc">Potato stuffed pastry</div>
+    </div>
+    <div class="price">₹69</div>
+  </div>
+  <div class="meta">
+    <div>Snacks • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 59 -->
+<div class="card">
+  <img src="avial.jpg" alt="Avial">
+  <div class="title-row">
+    <div>
+      <strong>Avial</strong>
+      <div class="desc">Kerala mixed vegetable curry</div>
+    </div>
+    <div class="price">₹179</div>
+  </div>
+  <div class="meta">
+    <div>Indian • Veg</div>
+    <div class="add-row">
+      <div class="qty"><button>-</button><div class="count">0</div><button>+</button></div>
+      <button class="btn add">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product 60 -->
+<div class="card">
+  <img src="tiramisu.jpg" alt="Tiramisu">
+  <div class="title-row">
+    <div>
+      <strong>Tiramisu</strong>
+      <div class="desc">Coffee-flavoured Italian dessert</div>
+    </div>
+    <div class="price">₹169</div>
+  </div>
+  </div>
+
+
+
+    <!-- Repeat this pattern for all products (images: c.jpg, v.jpg, prawn.jpg, etc.) -->
+  </div>
+</main>
+
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-icons">
+    <i class="fab fa-facebook"></i>
+    <i class="fab fa-twitter"></i>
+    <i class="fab fa-instagram"></i>
+  </div>
+  <p>© 2025 FoodStore. All rights reserved.</p>
+</footer>
+
+<script>
+// Get elements
+const modal = document.getElementById("authModal");
+const loginLink = document.querySelector(".link[href='#']:nth-child(1)");
+const signupLink = document.querySelector(".link[href='#']:nth-child(2)");
+const closeBtn = document.querySelector(".close");
+const loginBtn = document.getElementById("loginBtn");
+const signupBtn = document.getElementById("signupBtn");
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+
+// Open modal
+loginLink.addEventListener("click", e => { e.preventDefault(); modal.style.display = "flex"; showLogin(); });
+signupLink.addEventListener("click", e => { e.preventDefault(); modal.style.display = "flex"; showSignup(); });
+
+// Close modal
+closeBtn.addEventListener("click", () => modal.style.display = "none");
+window.addEventListener("click", e => { if(e.target == modal) modal.style.display = "none"; });
+
+// Toggle forms
+loginBtn.addEventListener("click", showLogin);
+signupBtn.addEventListener("click", showSignup);
+
+function showLogin() {
+  loginBtn.classList.add("active");
+  signupBtn.classList.remove("active");
+  loginForm.classList.add("active");
+  signupForm.classList.remove("active");
+}
+
+function showSignup() {
+  signupBtn.classList.add("active");
+  loginBtn.classList.remove("active");
+  signupForm.classList.add("active");
+  loginForm.classList.remove("active");
+}
+// ======= CART FUNCTIONALITY =======
+
+// Get DOM elements
+const cartBtn = document.querySelector('#cart-btn');
+const cartModal = document.querySelector('#cart-modal');
+const closeCart = document.querySelector('#close-cart');
+const cartItemsContainer = document.querySelector('#cart-items');
+const cartTotal = document.querySelector('#cart-total');
+
+let cart = [];
+
+// Open Cart Modal
+cartBtn.addEventListener('click', () => {
+  renderCart();
+  cartModal.style.display = 'block';
+});
+
+// Close Cart Modal
+closeCart.addEventListener('click', () => {
+  cartModal.style.display = 'none';
+});
+
+// Add to Cart function
+function addToCart(product) {
+  const existing = cart.find(item => item.id === product.id);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({ ...product, quantity: 1 });
+  }
+  renderCart();
+}
+
+// Remove from Cart function
+function removeFromCart(id) {
+  cart = cart.filter(item => item.id !== id);
+  renderCart();
+}
+
+// Change quantity function
+function changeQuantity(id, amount) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.quantity += amount;
+  if (item.quantity <= 0) removeFromCart(id);
+  renderCart();
+}
+
+// Render Cart Items
+function renderCart() {
+  cartItemsContainer.innerHTML = '';
+  let total = 0;
+
+  cart.forEach(item => {
+    const itemTotal = item.price * item.quantity;
+    total += itemTotal;
+
+    const cartItem = document.createElement('div');
+    cartItem.className = 'cart-item';
+    cartItem.innerHTML = `
+      <div class="item-info">
+        <span class="item-name">${item.name}</span>
+        <span class="item-price">₹${item.price}</span>
+      </div>
+      <div class="item-qty">
+        <button onclick="changeQuantity(${item.id}, -1)">-</button>
+        <span>${item.quantity}</span>
+        <button onclick="changeQuantity(${item.id}, 1)">+</button>
+      </div>
+      <div class="item-total">₹${itemTotal}</div>
+      <button class="remove-item" onclick="removeFromCart(${item.id})">X</button>
+    `;
+    cartItemsContainer.appendChild(cartItem);
+  });
+
+  cartTotal.textContent = `Total: ₹${total}`;
+}
+
+// ======= SAMPLE USAGE =======
+// Example product objects
+// addToCart({id: 1, name: 'Burger', price: 120});
+// addToCart({id: 2, name: 'Pizza', price: 250});
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const searchInput = document.querySelector(".search input");
+  const searchBtn = document.querySelector(".search .btn");
+  const chips = document.querySelectorAll(".chip");
+  const products = document.querySelectorAll(".products .card");
+  const cartBtn = document.querySelector(".actions .btn");
+  
+  let cart = {};
+
+  // --- SEARCH FUNCTIONALITY ---
+  searchBtn.addEventListener("click", () => {
+    const term = searchInput.value.toLowerCase();
+    products.forEach(prod => {
+      const title = prod.querySelector(".title-row strong").textContent.toLowerCase();
+      const desc = prod.querySelector(".desc").textContent.toLowerCase();
+      if (title.includes(term) || desc.includes(term)) {
+        prod.style.display = "flex";
+      } else {
+        prod.style.display = "none";
+      }
+    });
+  });
+
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") searchBtn.click();
+  });
+
+  // --- CATEGORY FILTER FUNCTIONALITY ---
+  chips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      chips.forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      const category = chip.textContent.toLowerCase();
+      products.forEach(prod => {
+        const prodCategory = prod.querySelector(".meta div:first-child").textContent.toLowerCase();
+        if (category === "all" || prodCategory.includes(category)) {
+          prod.style.display = "flex";
+        } else {
+          prod.style.display = "none";
+        }
+      });
+    });
+  });
+
+  // --- CART AND QUANTITY FUNCTIONALITY ---
+  products.forEach(prod => {
+    const addBtn = prod.querySelector(".btn.add");
+    const qtyDiv = prod.querySelector(".qty .count");
+    const minusBtn = prod.querySelector(".qty button:first-child");
+    const plusBtn = prod.querySelector(".qty button:last-child");
+    const name = prod.querySelector(".title-row strong").textContent;
+    const price = parseInt(prod.querySelector(".price").textContent.replace("₹",""));
+
+    if (!cart[name]) cart[name] = 0;
+
+    minusBtn.addEventListener("click", () => {
+      if (cart[name] > 0) cart[name]--;
+      qtyDiv.textContent = cart[name];
+      updateCart();
+    });
+
+    plusBtn.addEventListener("click", () => {
+      cart[name]++;
+      qtyDiv.textContent = cart[name];
+      updateCart();
+    });
+
+    addBtn.addEventListener("click", () => {
+      cart[name]++;
+      qtyDiv.textContent = cart[name];
+      updateCart();
+    });
+  });
+
+  function updateCart() {
+    let totalItems = 0;
+    let totalPrice = 0;
+    for (let key in cart) {
+      totalItems += cart[key];
+      const prod = Array.from(products).find(p => p.querySelector(".title-row strong").textContent === key);
+      const price = parseInt(prod.querySelector(".price").textContent.replace("₹",""));
+      totalPrice += cart[key] * price;
+    }
+    cartBtn.textContent = `Cart (${totalItems}) ₹${totalPrice}`;
+  }
+
+});
+
+
+
+</script>
+
+
+</body>
+</html>

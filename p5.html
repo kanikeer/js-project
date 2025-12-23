@@ -1,0 +1,930 @@
+<!doctype html>
+<html>
+<head>
+  <title>FreshMenu Clone </title>
+  <style>
+    /* ------------------- GLOBAL STYLES ------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: all 0.3s ease-in-out;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+  color: #222;
+  background: #fafafa;
+  scroll-behavior: smooth;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  position: relative;
+}
+
+/* ------------------- HEADER ------------------- */
+header {
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.header-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.logo {
+  font-weight: 800;
+  color: #ff5a5f;
+  font-size: 22px;
+}
+
+.location {
+  font-size: 14px;
+  color: #666;
+}
+
+/* ------------------- SEARCH ------------------- */
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.search input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e6e6e6;
+}
+
+/* ------------------- ACTIONS ------------------- */
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn {
+  background: #ff5a5f;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+/* ------------------- LAYOUT ------------------- */
+main {
+  padding: 18px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+}
+
+.sidebar {
+  background: #fff;
+  border: 1px solid #eee;
+  padding: 12px;
+  border-radius: 10px;
+  height: max-content;
+}
+
+.category {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ------------------- CATEGORY CHIPS ------------------- */
+.chip {
+  padding: 8px 10px;
+  border-radius: 20px;
+  border: 1px solid #eee;
+  background: #fafafa;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chip.active {
+  background: #ff5a5f;
+  color: #fff;
+  border-color: #ff5a5f;
+}
+
+/* ------------------- PRODUCT CARDS ------------------- */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price {
+  font-weight: 700;
+}
+
+.desc {
+  font-size: 13px;
+  color: #666;
+}
+
+.card .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.qty {
+  display: inline-flex;
+  border-radius: 8px;
+  border: 1px solid #eee;
+  overflow: hidden;
+}
+
+.qty button {
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* ------------------- CART ------------------- */
+.cart-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: #ff5a5f;
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  z-index: 60;
+}
+
+.drawer {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 360px;
+  height: 100%;
+  background: #fff;
+  box-shadow: -12px 0 24px rgba(0, 0, 0, 0.08);
+  transform: translateX(100%);
+  transition: transform 0.28s ease;
+  z-index: 70;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.drawer.open {
+  transform: translateX(0);
+}
+
+.cart-items {
+  flex: 1;
+  overflow: auto;
+}
+
+.cart-item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.item-count {
+  color: #666;
+}
+
+.cart-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.subtotal-label {
+  font-size: 13px;
+  color: #666;
+}
+
+.subtotal-amount {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.footer-bottom {
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+}
+
+/* ------------------- OFFERS SECTION ------------------- */
+.offers {
+  background: linear-gradient(135deg, #fff6f6, #ffecec);
+  padding: 60px 20px;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+}
+
+.offers-title {
+  font-size: 2em;
+  color: #ff5a5f;
+  margin-bottom: 40px;
+  text-shadow: 0 2px 8px rgba(255, 90, 95, 0.3);
+}
+
+.offers-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.offer-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 25px;
+  width: 280px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  animation: fadeInUp 1s ease forwards;
+  opacity: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Zoom on Hover */
+.offer-card:hover {
+  transform: scale(1.07);
+  box-shadow: 0 8px 25px rgba(255, 90, 95, 0.4);
+}
+
+/* Continuous Glow Animation */
+.offer-card::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 90, 95, 0.15) 0%, transparent 70%);
+  animation: pulseGlow 4s infinite ease-in-out;
+  z-index: 0;
+}
+
+.offer-card * {
+  position: relative;
+  z-index: 1;
+}
+
+.offer-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ------------------- MODAL ------------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal.show {
+  display: flex;
+  animation: fadeIn 0.4s ease;
+}
+
+.modal-content {
+  background: #fff;
+  padding: 24px;
+  border-radius: 12px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+.modal-content input {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+
+.modal-content .close {
+  background: #ddd;
+  color: #222;
+}
+
+/* ------------------- KEYFRAMES ------------------- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* ------------------- HOVER EFFECTS ------------------- */
+
+/* Image Hover */
+.food-item img,
+.menu-card img,
+.banner img {
+  width: 100%;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.food-item img:hover,
+.menu-card img:hover,
+.banner img:hover {
+  transform: scale(1.08);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Button Hover */
+button,
+.btn {
+  background-color: #ffcc00;
+  color: #000;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+button:hover,
+.btn:hover {
+  background-color: #ff9900;
+  transform: translateY(-3px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Card Hover */
+.card,
+.menu-card,
+.food-item {
+  background-color: #fff;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.card:hover,
+.menu-card:hover,
+.food-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Link Hover Animation */
+a::after {
+  content: "";
+  position: absolute;
+  width: 0%;
+  height: 2px;
+  left: 0;
+  bottom: -3px;
+  background-color: #ff9900;
+  transition: width 0.3s ease-in-out;
+}
+
+a:hover::after {
+  width: 100%;
+}
+
+/* Navbar Hover */
+.navbar a {
+  padding: 10px 15px;
+  border-radius: 5px;
+}
+
+.navbar a:hover {
+  background-color: #fff4cc;
+}
+
+/* Category Card Hover */
+.category-card {
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.category-card img {
+  width: 100%;
+  border-radius: 12px;
+  transition: transform 0.4s ease;
+}
+
+.category-card:hover img {
+  transform: scale(1.05);
+}
+
+.category-card:hover {
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Footer Icon Hover */
+.footer-icons i {
+  font-size: 22px;
+  margin: 0 10px;
+  color: #555;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.footer-icons i:hover {
+  color: #ff9900;
+  transform: scale(1.2);
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">FreshMenu</div>
+          <div>
+            <div style="font-size:13px;color:#888">Deliver to</div>
+            <div class="location" id="locationText">City Centre, 600001</div>
+          </div>
+        </div>
+        <div class="search">
+          <input id="searchInput" placeholder="Search for dishes, pizzas, burgers...">
+          <button class="btn" id="searchBtn">Search</button>
+        </div>
+        <div class="actions">
+          <a class="link" href="#" id="offersLink">Offers</a>
+          <a class="link" href="#" id="loginLink">Login</a>
+          <button id="openCart" class="btn">Cart (<span id="cartCount">0</span>)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="offers">
+  <h2 class="offers-title">Exciting Offers Just for You!</h2>
+
+  <div class="offers-container">
+    <div class="offer-card">
+      <h3>🎁 50% Off on First Order</h3>
+      <p>Use code <strong>WELCOME50</strong> to grab your first discount!</p>
+    </div>
+
+    <div class="offer-card">
+      <h3>🚀 Free Delivery</h3>
+      <p>Enjoy free delivery on all orders above ₹299.</p>
+    </div>
+
+    <div class="offer-card">
+      <h3>🔥 Combo Deals</h3>
+      <p>Buy 2 and get 1 free — limited time offer!</p>
+    </div>
+  </div>
+</section>
+
+
+  <main class="container">
+    <div class="grid">
+      <aside class="sidebar">
+        <h4>Categories</h4>
+        <div class="category" id="categoryList"></div>
+        <hr style="margin:12px 0">
+        <h4>Filters</h4>
+        <label><input type="checkbox" id="vegOnly"> Veg only</label>
+      </aside>
+
+      <section>
+        <div class="section-header">
+          <h3>Popular dishes</h3>
+          <div class="item-count">Showing <span id="showCount">0</span> items</div>
+        </div>
+        <div class="products" id="products"></div>
+      </section>
+
+      <!-- Floating cart -->
+      <button class="cart-btn" id="openCartFloating">🛒 <span id="cartTotalText">Cart</span></button>
+
+      <!-- Slide drawer -->
+      <aside class="drawer" id="cartDrawer" aria-hidden="true">
+        <div class="drawer-header">
+          <h3>Your cart</h3>
+          <button id="closeCart" class="btn">Close</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+          <div class="subtotal">
+            <div class="subtotal-label">Subtotal</div>
+            <div class="subtotal-amount" id="cartSubtotal">₹0</div>
+          </div>
+          <button class="btn" id="checkoutBtn">Checkout</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ⭐ LOGIN MODAL -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content slide">
+      <h3>Login to FreshMenu</h3>
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button class="btn" id="loginBtn">Login</button>
+      <button class="btn close" id="closeLogin">Close</button>
+    </div>
+  </div>
+
+  <footer class="footer-bottom">
+    © 2025 FreshMenu Clone — For Learning & Demo
+  </footer>
+
+  <script>
+    const sampleProducts = [
+  {id:1,title:'Margherita Pizza',desc:'Classic cheese & basil',price:249,cuisine:'Pizza',veg:true,image:"pizza.jpg"},
+  {id:2,title:'Pepperoni Pizza',desc:'Pepperoni & cheese',price:299,cuisine:'Pizza',veg:false,image:'pizza1.jpg'},
+  {id:3,title:'Paneer Butter Masala',desc:'Rich tomato gravy with paneer',price:219,cuisine:'Indian',veg:true,image:'p.jpg'},
+  {id:4,title:'Chicken Biryani',desc:'Aromatic basmati with chicken',price:299,cuisine:'Biryani',veg:false,image:'c.jpg'},
+  {id:5,title:'Veg Biryani',desc:'Aromatic basmati with vegetables',price:179,cuisine:'Biryani',veg:true,image:'v.jpg'},
+  {id:6,title:'Prawn Biryani',desc:'Spiced prawns with rice',price:349,cuisine:'Biryani',veg:false,image:'prawn.jpg'},
+  {id:7,title:'Tandoori Chicken',desc:'Smoky grilled chicken',price:269,cuisine:'Indian',veg:false,image:'t.jpg'},
+  {id:8,title:'Butter Naan',desc:'Soft buttered flatbread',price:49,cuisine:'Indian',veg:true,image:'b.jpg'},
+  {id:9,title:'Masala Dosa',desc:'Crispy dosa with potato masala',price:129,cuisine:'South Indian',veg:true,image:'masala.jpg'},
+  {id:10,title:'Idli Sambar',desc:'Steamed rice cakes with sambar',price:99,cuisine:'South Indian',veg:true,image:'idly.jpg'},
+  {id:11,title:'Chicken Kebab',desc:'Spiced grilled skewers',price:199,cuisine:'Grill',veg:false,image:'chicken.jpg'},
+  {id:12,title:'Fish Fry',desc:'Crispy spiced fish',price:219,cuisine:'Seafood',veg:false,image:'fish.jpg'},
+  {id:13,title:'Grilled Salmon',desc:'Herb butter salmon fillet',price:399,cuisine:'Seafood',veg:false,image:'grilled.jpg'},
+  {id:14,title:'Veg Wrap',desc:'Falafel, greens & hummus',price:149,cuisine:'Wraps',veg:true,image:'veg.jpg'},
+  {id:15,title:'Chicken Shawarma',desc:'Middle-Eastern wrap',price:159,cuisine:'Wraps',veg:false,image:'chicken shawarma.jpg'},
+  {id:16,title:'Caesar Salad',desc:'Romaine, parmesan, croutons',price:179,cuisine:'Salad',veg:true,image:'salad.jpg'},
+  {id:17,title:'Greek Salad',desc:'Feta, olives, cucumber',price:189,cuisine:'Salad',veg:true,image:'greek salad.jpg'},
+  {id:18,title:'Pasta Alfredo',desc:'Creamy white sauce pasta',price:229,cuisine:'Pasta',veg:true,image:'pasta.jpg'},
+  {id:19,title:'Pasta Arrabbiata',desc:'Spicy tomato pasta',price:219,cuisine:'Pasta',veg:true,image:'pasta Arrabbiata.jpg'},
+  {id:20,title:'Lasagna',desc:'Baked pasta layers',price:279,cuisine:'Pasta',veg:false,image:'l.jpg'},
+  {id:21,title:'Chicken Burger',desc:'Grilled chicken patty',price:199,cuisine:'Burgers',veg:false,image:'burger.jpg'},
+  {id:22,title:'Veg Burger',desc:'Crispy veg patty',price:169,cuisine:'Burgers',veg:true,image:'veg burger.jpg'},
+  {id:23,title:'Club Sandwich',desc:'Triple layer sandwich',price:149,cuisine:'Sandwich',veg:true,image:'club.jpg'},
+  {id:24,title:'Grilled Cheese Sandwich',desc:'Melted cheese sandwich',price:129,cuisine:'Sandwich',veg:true,image:'g.jpg'},
+  {id:25,title:'Schezwan Noodles',desc:'Spicy chinese noodles',price:159,cuisine:'Chinese',veg:false,image:'noodles.jpg'},
+  {id:26,title:'Veg Hakka Noodles',desc:'Stir fried noodles',price:139,cuisine:'Chinese',veg:true,image:'veg noodles.jpg'},
+  {id:27,title:'Chilli Chicken',desc:'Hot & spicy chicken',price:189,cuisine:'Chinese',veg:false,image:'chilli.jpg'},
+  {id:28,title:'Spring Rolls',desc:'Veg crispy rolls',price:129,cuisine:'Chinese',veg:true,image:'s.jpg'},
+  {id:29,title:'Sushi Platter',desc:'Assorted sushi pieces',price:499,cuisine:'Japanese',veg:false,image:'sushi.jpg'},
+  {id:30,title:'Ramen Bowl',desc:'Noodles in rich broth',price:299,cuisine:'Japanese',veg:false,image:'ramen.jpg'},
+  {id:31,title:'Chocolate Brownie',desc:'Warm brownie with ice-cream',price:119,cuisine:'Dessert',veg:true,image:'chocolate brownie.jpg'},
+  {id:32,title:'Cheesecake',desc:'Creamy baked cheesecake',price:149,cuisine:'Dessert',veg:true,image:'cheesecake.jpg'},
+  {id:33,title:'Gulab Jamun',desc:'Indian syrupy dessert',price:89,cuisine:'Dessert',veg:true,image:'gulab jamun.jpg'},
+  {id:34,title:'Rasmalai',desc:'Milk-soaked sweet',price:99,cuisine:'Dessert',veg:true,image:'rasmalai.jpg'},
+  {id:35,title:'Chocolate Lava Cake',desc:'Molten chocolate center',price:159,cuisine:'Dessert',veg:true,image:'lava.jpg'},
+  {id:36,title:'Falooda',desc:'Rose vermicelli dessert drink',price:129,cuisine:'Dessert',veg:true,image:'falooda.jpg'},
+  {id:37,title:'Masala Fries',desc:'Spiced crispy fries',price:99,cuisine:'Snacks',veg:true,image:'masala fries.jpg'},
+  {id:38,title:'Paneer Tikka',desc:'Grilled spiced paneer',price:199,cuisine:'Starters',veg:true,image:'paneer.jpg'},
+  {id:39,title:'Chicken 65',desc:'Spicy fried chicken',price:189,cuisine:'Starters',veg:false,image:'chicken 65.jpg'},
+  {id:40,title:'Momos (Veg)',desc:'Steamed vegetable momos',price:129,cuisine:'Snacks',veg:true,image:'momos.jpg'},
+  {id:41,title:'Momos (Chicken)',desc:'Steamed chicken momos',price:139,cuisine:'Snacks',veg:false,image:'chicken momos.jpg'},
+  {id:42,title:'Onion Pakoda',desc:'Crispy onion fritters',price:89,cuisine:'Snacks',veg:true,image:'onion.jpg'},
+  {id:43,title:'Veg Fried Rice',desc:'Wok fried rice with veggies',price:149,cuisine:'Rice',veg:true,image:'friedrice.jpg'},
+  {id:44,title:'Egg Fried Rice',desc:'Fried rice with egg',price:159,cuisine:'Rice',veg:false,image:'egg.jpg'},
+  {id:45,title:'Mutton Curry',desc:'Slow-cooked mutton curry',price:349,cuisine:'Indian',veg:false,image:'mutton.jpg'},
+  {id:46,title:'Naan with Garlic',desc:'Garlic flavored naan',price:69,cuisine:'Indian',veg:true,image:'naan.jpg'},
+  {id:47,title:'Avocado Toast',desc:'Smashed avocado on toast',price:189,cuisine:'Breakfast',veg:true,image:'avacoda.jpg'},
+  {id:48,title:'Pancakes with Syrup',desc:'Stack of fluffy pancakes',price:159,cuisine:'Breakfast',veg:true,image:'pan.jpg'},
+  {id:49,title:'Omelette',desc:'Three egg omelette',price:129,cuisine:'Breakfast',veg:false,image:'omlette.jpg'},
+  {id:50,title:'Cold Coffee',desc:'Iced cold coffee',price:99,cuisine:'Beverages',veg:true,image:'cold.jpg'},
+  {id:51,title:'Lassi',desc:'Sweet yogurt drink',price:79,cuisine:'Beverages',veg:true,image:'lassi.jpg'},
+  {id:52,title:'Masala Chai',desc:'Spiced Indian tea',price:39,cuisine:'Beverages',veg:true,image:'masala chai.jpg'},
+  {id:53,title:'Mojito',desc:'Refreshing mint cocktail (mocktail)',price:149,cuisine:'Beverages',veg:true,image:'mojito.jpg'},
+  {id:54,title:'Thai Green Curry',desc:'Coconut green curry',price:279,cuisine:'Thai',veg:false,image:'thai.jpg'},
+  {id:55,title:'Veg Spring Bowl',desc:'Healthy grain & veg bowl',price:219,cuisine:'Healthy',veg:true,image:'veg bowl.jpg'},
+  {id:55,title:'Veg Spring Bowl',desc:'Healthy grain & veg bowl',price:219,cuisine:'Healthy',veg:true,image:'veg bowl.jpg'},
+  {id:56,title:'Chocolate Milkshake',desc:'Creamy chocolate shake',price:119,cuisine:'Beverages',veg:true,image:'cm.jpg'},
+  {id:57,title:'BBQ Ribs',desc:'Sticky glazed pork ribs',price:429,cuisine:'Grill',veg:false,image:'BBQ.jpg'},
+  {id:58,title:'Samosa (2 pcs)',desc:'Potato stuffed pastry',price:69,cuisine:'Snacks',veg:true,image:'samaso.jpg'},
+  {id:59,title:'Avial',desc:'Kerala mixed vegetable curry',price:179,cuisine:'Indian',veg:true,image:'avial.jpg'},
+  {id:60,title:'Tiramisu',desc:'Coffee-flavoured Italian dessert',price:169,cuisine:'Dessert',veg:true,image:'tiramisu.jpg'}
+];
+let products = [...sampleProducts];
+let cart = {};
+
+const productsEl = document.getElementById('products');
+const categoryListEl = document.getElementById('categoryList');
+const showCountEl = document.getElementById('showCount');
+const cartCountEl = document.getElementById('cartCount');
+const cartItemsEl = document.getElementById('cartItems');
+const cartSubtotalEl = document.getElementById('cartSubtotal');
+const cartDrawer = document.getElementById('cartDrawer');
+
+function formatINR(n){ return '₹' + n.toFixed(0); }
+
+function renderCategories(){
+  const cats = [...new Set(products.map(p => p.cuisine))].sort();
+  categoryListEl.innerHTML = '';
+  const all = document.createElement('div');
+  all.className = 'chip active'; all.textContent = 'All';
+  all.addEventListener('click', ()=> {
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    all.classList.add('active');
+    renderProducts(products);
+  });
+  categoryListEl.appendChild(all);
+  cats.forEach(c => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = c;
+    chip.addEventListener('click', ()=> {
+      document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      chip.classList.add('active');
+      renderProducts(products.filter(p=>p.cuisine === c));
+    });
+    categoryListEl.appendChild(chip);
+  });
+}
+
+function renderProducts(list){
+  productsEl.innerHTML = '';
+  showCountEl.textContent = list.length;
+  list.forEach(p => {
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `
+      <img src="${p.image}" alt="${p.title}" loading="lazy">
+      <div class="title-row">
+        <div>
+          <strong>${p.title}</strong>
+          <div class="desc">${p.desc}</div>
+        </div>
+        <div class="price">${formatINR(p.price)}</div>
+      </div>
+      <div class="meta">
+        <div style="font-size:12px;color:#888">${p.cuisine} • ${p.veg? 'Veg' : 'Non-Veg'}</div>
+        <div class="add-row">
+          <div class="qty" data-id="${p.id}"><button class="minus">-</button><div class="count">0</div><button class="plus">+</button></div>
+          <button class="btn add" data-id="${p.id}">Add</button>
+        </div>
+      </div>
+    `;
+    productsEl.appendChild(card);
+
+    const qtyEl = card.querySelector('.qty');
+    const countEl = qtyEl.querySelector('.count');
+    if(cart[p.id]) countEl.textContent = cart[p.id].qty;
+
+    qtyEl.querySelector('.plus').addEventListener('click', () => { addToCart(p.id,1); countEl.textContent = cart[p.id].qty; });
+    qtyEl.querySelector('.minus').addEventListener('click', () => { addToCart(p.id,-1); countEl.textContent = (cart[p.id]?cart[p.id].qty:0); });
+    card.querySelector('.add').addEventListener('click', () => { addToCart(p.id,1); countEl.textContent = cart[p.id].qty; });
+  });
+}
+
+function addToCart(id,delta){
+  const prod = products.find(p => p.id === id);
+  if(!prod) return;
+  if(!cart[id]) cart[id] = {...prod, qty:0};
+  cart[id].qty += delta;
+  if(cart[id].qty <= 0) delete cart[id];
+  updateCartUI();
+}
+
+function updateCartUI(){
+  const items = Object.values(cart);
+  cartCountEl.textContent = items.reduce((s,i)=>s+i.qty,0);
+  cartItemsEl.innerHTML = '';
+  let subtotal = 0;
+  if(items.length === 0){
+    cartItemsEl.innerHTML = '<div>Your cart is empty</div>';
+  }
+  items.forEach(i => {
+    subtotal += i.price * i.qty;
+    const div = document.createElement('div'); div.className = 'cart-item';
+    div.innerHTML = `
+      <img src="${i.image}" alt="${i.title}" 
+      
+        <div>${i.title}</div>
+        <div>${i.qty} × ${formatINR(i.price)}</div>
+      </div>
+        <div >${formatINR(i.qty * i.price)}</div>
+          <button class="btn small dec" data-id="${i.id}">-</button>
+          <button class="btn small inc" data-id="${i.id}">+</button>
+        </div>
+      </div>
+    `;
+    cartItemsEl.appendChild(div);
+  });
+
+  
+
+  document.querySelectorAll('.inc').forEach(b=>b.addEventListener('click', ()=>{ addToCart(parseInt(b.dataset.id),1); }));
+  document.querySelectorAll('.dec').forEach(b=>b.addEventListener('click', ()=>{ addToCart(parseInt(b.dataset.id),-1); }));
+
+  cartSubtotalEl.textContent = formatINR(subtotal);
+  document.getElementById('cartTotalText').textContent = '🛒 ' + (items.length? items.reduce((s,i)=>s+i.qty,0) + ' items' : 'Cart');
+
+  document.querySelectorAll('.qty').forEach(q=>{
+    const id = parseInt(q.dataset.id);
+    q.querySelector('.count').textContent = cart[id]?cart[id].qty:0;
+  });
+}
+
+// search & filters
+document.getElementById('searchBtn').addEventListener('click', ()=>{
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const vegOnly = document.getElementById('vegOnly').checked;
+  let list = products.filter(p => p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.cuisine.toLowerCase().includes(q));
+  if(vegOnly) list = list.filter(p => p.veg);
+  renderProducts(list);
+});
+document.getElementById('vegOnly').addEventListener('change', ()=>{ document.getElementById('searchBtn').click(); });
+
+// cart drawer handlers
+document.getElementById('openCart').addEventListener('click', ()=>{ cartDrawer.classList.add('open'); cartDrawer.setAttribute('aria-hidden','false'); });
+document.getElementById('openCartFloating').addEventListener('click', ()=>{ cartDrawer.classList.add('open'); cartDrawer.setAttribute('aria-hidden','false'); });
+document.getElementById('closeCart').addEventListener('click', ()=>{ cartDrawer.classList.remove('open'); cartDrawer.setAttribute('aria-hidden','true'); });
+document.getElementById('checkoutBtn').addEventListener('click', ()=> {
+  if(Object.keys(cart).length === 0){ alert('Cart is empty'); return; }
+  alert('Checkout — integrate payment/order API here.');
+});
+
+function init(){ renderCategories(); renderProducts(products); updateCartUI(); }
+init();
+// 🌟 OFFERS link smooth scroll
+const offers = document.querySelectorAll('.offer-card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animation = 'fadeInUp 1s ease forwards';
+      }
+    });
+  });
+
+  offers.forEach(offer => observer.observe(offer));
+// 🌟 LOGIN modal open/close + basic login
+const loginModal = document.getElementById('loginModal');
+document.getElementById('loginLink').addEventListener('click', (e)=>{
+  e.preventDefault();
+  loginModal.classList.add('show');
+});
+document.getElementById('closeLogin').addEventListener('click', ()=> loginModal.classList.remove('show'));
+
+document.getElementById('loginBtn').addEventListener('click', ()=>{
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value.trim();
+  if(user === '' || pass === '') {
+    alert('Please enter both username and password!');
+    return;
+  }
+  alert(`Welcome ${user}! You have successfully logged in 🎉`);
+  loginModal.classList.remove('show');
+  document.getElementById('loginLink').textContent = 'Logout';
+  document.getElementById('loginLink').addEventListener('click', ()=> {
+    alert('You have logged out!');
+    document.getElementById('loginLink').textContent = 'Login';
+  }, {once:true});
+});
+
+// 🌟 Add fade animation to all cards when rendering
+function animateProducts() {
+  document.querySelectorAll('.card').forEach((el, i) => {
+    el.style.animation = `fadeInUp .5s ease ${(i * 0.05)}s forwards`;
+    el.style.opacity = 0;
+  });
+}
+
+// modify existing renderProducts call to include animation
+const _oldRenderProducts = renderProducts;
+renderProducts = function(list) {
+  _oldRenderProducts(list);
+  animateProducts();
+}
+// 🌈 OFFERS LINK SCROLL + ANIMATION
+const offersLink = document.getElementById("offersLink");
+const offersSection = document.getElementById("offersSection");
+
+offersLink.addEventListener("click", (e) => {
+  e.preventDefault();
+  offersSection.scrollIntoView({ behavior: "smooth" });
+});
+
+// 🌈 Animate offers when visible
+const offerCards = document.querySelectorAll(".offer-card");
+
+function showOnScroll() {
+  const triggerBottom = window.innerHeight * 0.85;
+  offerCards.forEach((card) => {
+    const cardTop = card.getBoundingClientRect().top;
+    if (cardTop < triggerBottom) {
+      card.classList.add("visible");
+    }
+  });
+}
+
+window.addEventListener("scroll", showOnScroll);
+showOnScroll(); // Run on page load
+
+
+  </script>
+</body>
+</html>

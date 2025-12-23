@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+<head>
+  <title>FreshMenu Clone </title>
+  <link rel="stylesheet" href="style1.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">FreshMenu</div>
+          <div>
+            <div style="font-size:13px;color:#888">Deliver to</div>
+            <div class="location" id="locationText">City Centre, 600001</div>
+          </div>
+        </div>
+        <div class="search">
+          <input id="searchInput" placeholder="Search for dishes, pizzas, burgers...">
+          <button class="btn" id="searchBtn">Search</button>
+        </div>
+        <div class="actions">
+          <a class="link" href="#" id="offersLink">Offers</a>
+          <a class="link" href="#" id="loginLink">Login</a>
+          <button id="openCart" class="btn">Cart (<span id="cartCount">0</span>)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="offers">
+  <h2 class="offers-title">Exciting Offers Just for You!</h2>
+
+  <div class="offers-container">
+    <div class="offer-card">
+      <h3>50% Off on First Order</h3>
+      <p>Use code <strong>WELCOME50</strong> to grab your first discount!</p>
+    </div>
+
+    <div class="offer-card">
+      <h3>Free Delivery</h3>
+      <p>Enjoy free delivery on all orders above ₹299.</p>
+    </div>
+
+    <div class="offer-card">
+      <h3>Combo Deals</h3>
+      <p>Buy 2 and get 1 free — limited time offer!</p>
+    </div>
+  </div>
+</section>
+
+
+  <main class="container">
+    <div class="grid">
+      <aside class="sidebar">
+        <h4>Categories</h4>
+        <div class="category" id="categoryList"></div>
+        <hr style="margin:12px 0">
+        <h4>Filters</h4>
+        <label><input type="checkbox" id="vegOnly"> Veg only</label>
+      </aside>
+
+      <section>
+        <div class="section-header">
+          <h3>Popular dishes</h3>
+          <div class="item-count">Showing <span id="showCount">0</span> items</div>
+        </div>
+        <div class="products" id="products"></div>
+      </section>
+      <button class="cart-btn" id="openCartFloating"><span id="cartTotalText">Cart</span></button>
+      <aside class="drawer" id="cartDrawer" aria-hidden="true">
+        <div class="drawer-header">
+          <h3>Your cart</h3>
+          <button id="closeCart" class="btn">Close</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+          <div class="subtotal">
+            <div class="subtotal-label">Subtotal</div>
+            <div class="subtotal-amount" id="cartSubtotal">₹0</div>
+          </div>
+          <button class="btn" id="checkoutBtn">Checkout</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <div class="modal" id="loginModal">
+    <div class="modal-content slide">
+      <h3>Login to FreshMenu</h3>
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button class="btn" id="loginBtn">Login</button>
+      <button class="btn close" id="closeLogin">Close</button>
+    </div>
+  </div>
+
+  <footer class="footer-bottom">
+    © 2025 FreshMenu Clone — For Learning & Demo
+  </footer>
+
+  <script src="script1.js"></script>
+</body>
+</html>
